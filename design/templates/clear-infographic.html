@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" data-preset="clear"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clear Infographic</title>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* Number → label → visual. Equal margins, one icon style, chart type fits data. */
+.wrap{max-width:1080px;margin:auto}
+.head{text-align:center;margin-bottom:var(--gap)}
+.head p{color:var(--mute)}
+.stat{grid-column:span 3;display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;background:var(--alt);color:var(--alt-ink);border-radius:14px;padding:24px}
+.num{font:700 var(--s-title)/1 var(--f-display);color:#5f8f12}
+.donut{width:88px;height:88px}
+.note{grid-column:1/-1;font-size:var(--s-cap);color:var(--mute);text-align:center}
+</style></head><body>
+<!-- Edit DATA only. Max 4 stats; each = value, label, share (0–1) for its donut. -->
+<section class="band"><div class="wrap">
+  <header class="head"><h1 class="title" id="t"></h1><p class="cap" id="sub"></p></header>
+  <div class="grid" id="g"></div>
+</div></section>
+<script>{
+const DATA={
+  title:"Meat-free", sub:"Britain's attitude to meat is changing",
+  stats:[
+    {v:"3.5m", label:"people now identify as vegan", share:.05},
+    {v:"20%",  label:"of under-35s have tried veganism", share:.20},
+    {v:"25%",  label:"of evening meals are now meat-free", share:.25},
+    {v:"2×",   label:"growth in plant-based sales since 2019", share:.5}
+  ],
+  source:"Sample data — replace with your sourced numbers."
+};
+const $=id=>document.getElementById(id);
+$('t').textContent=DATA.title;$('sub').textContent=DATA.sub;
+const ring=p=>{const c=2*Math.PI*36;return `<svg class="donut" viewBox="0 0 88 88"><circle cx="44" cy="44" r="36" fill="none" stroke="#e6e8ee" stroke-width="10"/><circle cx="44" cy="44" r="36" fill="none" stroke="var(--accent)" stroke-width="10" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 44 44)" stroke-linecap="round"/></svg>`};
+$('g').innerHTML=DATA.stats.map((s,i)=>`<div class="stat in" style="animation-delay:${i*60}ms">${ring(s.share)}<div><div class="num">${s.v}</div><div>${s.label}</div></div></div>`).join('')+`<p class="note">${DATA.source}</p>`;
+}</script></body></html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" data-preset="doc"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Case Study</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;900&family=DM+Serif+Display:ital@1&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* Fixed chapter skeleton, ground colour rotates per chapter. See references/case-study-system.md */
+.ch{position:relative;background-color:var(--g);
+  background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:28px 28px}
+.open{position:relative;overflow:hidden;min-height:70vh;padding:var(--m)}
+.open h2{font:900 clamp(48px,9vw,140px)/.9 var(--f-display);text-transform:uppercase;color:var(--accent);margin:0;max-width:9ch;letter-spacing:-.02em}
+.open i{display:block;font:italic clamp(18px,2vw,26px)/1.2 "DM Serif Display",serif;color:var(--ink);margin-top:14px}
+.no{position:absolute;right:max(4vw,16px);bottom:-.12em;font:900 clamp(160px,30vw,420px)/1 var(--f-display);color:var(--accent);margin:0}
+.brief{grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;border-top:2px solid rgba(0,0,0,.5)}
+.brief h3{font:900 clamp(28px,4vw,48px)/1 var(--f-display);color:var(--accent);margin:0 0 12px;text-transform:uppercase}
+.brief .txt{grid-column:1/4}.brief .txt p{font-size:15px;max-width:52ch}
+.hero{grid-column:4/7;aspect-ratio:4/3;background:rgba(255,255,255,.08);display:grid;place-items:center;color:var(--mute);font-size:13px}
+.del{position:relative;align-items:start;display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--gap);border-top:2px solid rgba(0,0,0,.5)}
+.vlabel{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font:900 clamp(32px,5vw,72px)/.9 var(--f-display);color:var(--accent);text-transform:uppercase;margin:0}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tiles div{aspect-ratio:1;background:rgba(255,255,255,.1);display:grid;place-items:end start;padding:8px;font-size:12px;color:var(--mute)}
+.note{position:absolute;right:8%;top:24px;font:600 22px/1.1 Caveat,cursive;color:#FF3E8A;transform:rotate(-4deg);max-width:16ch}
+.note svg{display:block;width:40px;height:40px;margin:4px 0 0 40%}
+@media(max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.note{position:static;margin-top:12px}}
+</style></head><body>
+<!-- slop-lint fonts=3 colors=3 allow=gradient (handwriting = sanctioned annotation voice; gradients = grid overlay) -->
+<!-- Edit DATA only. Add a chapter = add an object. Replace .hero / tiles with real images (with alt text) of YOUR work. -->
+<main id="root"></main>
+<script>{
+const GROUNDS=['#0B0B0B','#4B2A57','#2E1A14','#1F4A1C','#5E1A1E'];
+const DATA=[
+  {title:"New products, new look", sub:"Product pamphlet", brief:"Asked to design a pamphlet introducing newly launched products. With no fixed visual direction, I built the visual language and a layout that is easy to navigate.",
+   label:"Pamphlet", tiles:["Cover","Spread 1","Spread 2","In context"], note:"final pamphlet, folded"},
+  {title:"Colour lock", sub:"Nail paint packaging", brief:"Packaging for a 24-piece nail paint set, playful and Gen-Z focused, distinctive on shelf while keeping the brand's identity.",
+   label:"Packaging", tiles:["Dieline","Front","Box 3D","Shelf"], note:""}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+document.getElementById('root').innerHTML=DATA.map((c,i)=>`
+<section class="ch" style="--g:${GROUNDS[i%GROUNDS.length]}">
+  <div class="open"><h2>${esc(c.title)}</h2><i>${esc(c.sub)}</i><p class="no">${String(i+1).padStart(2,'0')}</p></div>
+  <div class="band grid brief"><div class="txt"><h3>Project brief</h3><p>${esc(c.brief)}</p></div><div class="hero">hero image</div></div>
+  <div class="band del"><p class="vlabel">${esc(c.label)}</p><div class="tiles">${c.tiles.map(t=>`<div>${esc(t)}</div>`).join('')}</div>
+  ${c.note?`<p class="note">${esc(c.note)}<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6c10 4 20 12 26 26M32 32l-9-2M32 32l1-9"/></svg></p>`:''}</div>
+</section>`).join('');
+}</script></body></html>

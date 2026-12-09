@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" data-preset="swiss"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Editorial Swiss</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,300;0,800;1,300&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* Poster: giant cropped glyph (negative space) + small info block snapped to the grid. */
+.poster{position:relative;min-height:100vh;overflow:hidden;background-image:repeating-linear-gradient(90deg,transparent 0 calc(100%/6 - 1px),rgba(255,255,255,.06) 0 calc(100%/6))}
+.glyph{position:absolute;right:-4vw;bottom:-6vw;font:800 clamp(320px,78vw,1000px)/.8 var(--f-display);color:var(--accent);letter-spacing:-.06em;margin:0}
+.stack{position:relative;grid-column:1/5;font:300 italic clamp(36px,6vw,80px)/.95 var(--f-display);text-transform:uppercase;margin:0}
+.stack b{font-style:normal;font-weight:800;color:var(--accent);font-size:1.6em;display:block;line-height:.85}
+.info{grid-column:1/3;align-self:end;margin-top:30vh;position:relative}
+.info p{margin:0 0 6px}
+.meta{display:flex;gap:28px;margin-top:20px}
+</style></head><body>
+<!-- Edit DATA only. Break ONE rule on purpose (the crop); keep the info block plain. -->
+<section class="band poster grid">
+  <p class="glyph" id="g" aria-hidden="true"></p>
+  <h1 class="stack" id="h"></h1>
+  <div class="info"><p class="cap" id="tag"></p><p id="body"></p><div class="meta cap" id="meta"></div></div>
+</section>
+<script>{
+const DATA={
+  glyph:"a",
+  headline:["The","<b>Power</b>","of the","<b>New</b>","Generation"],
+  tag:"Bold thinking", body:"Beautiful typography should always be easy to read.",
+  meta:[["2025","Modern branding"],["2026","Community impact"]]
+};
+const $=id=>document.getElementById(id);
+$('g').textContent=DATA.glyph;$('h').innerHTML=DATA.headline.join(' ');
+$('tag').textContent=DATA.tag;$('body').textContent=DATA.body;
+$('meta').innerHTML=DATA.meta.map(([a,b])=>`<span><b>${a}</b><br>${b}</span>`).join('');
+}</script></body></html>

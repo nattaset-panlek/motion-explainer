@@ -1,0 +1,4 @@
+__pycache__/
+media/
+*.mp4
+!design/examples/**/*.mp4

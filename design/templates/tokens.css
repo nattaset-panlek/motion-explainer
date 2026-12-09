@@ -1,0 +1,34 @@
+/* Shared tokens. Pick ONE preset by setting <html data-preset="mono|swiss|clear">. */
+:root{
+  --ease-io:cubic-bezier(.65,0,.35,1);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --m:clamp(20px,6vw,96px);           /* one margin for everything (rule 3) */
+  --gap:clamp(16px,2.4vw,32px);
+  --s-hero:clamp(72px,15vw,220px);    /* 4 sizes only */
+  --s-title:clamp(28px,4.2vw,52px);
+  --s-body:17px;
+  --s-cap:13px;
+}
+[data-preset=mono]{--bg:#1A1A1A;--alt:#F7F7F7;--ink:#F7F7F7;--alt-ink:#1A1A1A;--accent:#F7F7F7;--mute:#8a8a8a;
+  --f-display:"Inter Tight",Helvetica,sans-serif;--f-body:"Inter Tight",Helvetica,sans-serif}
+[data-preset=swiss]{--bg:#14263A;--alt:#F6D9D3;--ink:#F6D9D3;--alt-ink:#14263A;--accent:#E05A47;--mute:#9fb0c0;
+  --f-display:"Archivo",Helvetica,sans-serif;--f-body:"Inter",Helvetica,sans-serif}
+[data-preset=clear]{--bg:#3E4357;--alt:#FFFFFF;--ink:#FFFFFF;--alt-ink:#2B2F3E;--accent:#9BCB3B;--mute:#c4c7d4;
+  --f-display:"Zilla Slab",Georgia,serif;--f-body:"Inter",Helvetica,sans-serif}
+
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--s-body)/1.55 var(--f-body);overflow-x:clip}
+.band{padding:var(--m)}
+.flip{background:var(--alt);color:var(--alt-ink)}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--gap)}
+.cap{font-size:var(--s-cap);text-transform:uppercase;letter-spacing:.08em;margin:0}
+.cap b{font-weight:800}
+.tracked{font-size:12px;letter-spacing:.6em;text-transform:uppercase;color:var(--mute)}
+.hero{font:800 var(--s-hero)/.82 var(--f-display);letter-spacing:-.05em;margin:0}
+.title{font:800 var(--s-title)/1.05 var(--f-display);margin:0;text-wrap:balance}
+.in{animation:in .7s var(--ease-out) both}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+@media(max-width:700px){.grid>*{grid-column:1/-1!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[data-preset=doc]{--bg:#0B0B0B;--alt:#0B0B0B;--ink:#FFFFFF;--alt-ink:#FFFFFF;--accent:#A9C4E4;--mute:#c9c9c9;
+  --f-display:"Archivo",Helvetica,sans-serif;--f-body:"Archivo",Helvetica,sans-serif}

@@ -1,0 +1,154 @@
+<!doctype html>
+<!-- slop-lint fonts=2 (one sans + one mono for code) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sequence</title>
+<style>
+  /* ---- tokens: change here only ---- */
+  :root { --bg:#0B0A10; --ink:#EDEAF5; --mute:#8A8698; --faint:#24212E; --accent:#9970FF;
+          --sans:"Noto Sans","Noto Sans Thai",system-ui,sans-serif; --mono:"Noto Sans Mono",Consolas,monospace; }
+  html,body { margin:0; height:100%; background:#000; color:var(--ink); font-family:var(--sans); overflow:hidden; }
+  #stage { position:absolute; width:1920px; height:1080px; left:50%; top:50%; transform-origin:0 0; background:var(--bg); overflow:hidden; }
+  .scene { position:absolute; inset:0; opacity:0; }
+  .el { position:absolute; will-change:opacity,transform; }
+  .slot { position:absolute; display:grid; place-items:center; border:2px dashed var(--faint); color:var(--mute);
+          font:500 22px var(--mono); }
+  .slot video, .slot img { width:100%; height:100%; object-fit:cover; display:block; }
+  .slot.has { border:0; }
+  .title { font-size:72px; font-weight:700; letter-spacing:-0.01em; }
+  .note  { font-size:34px; line-height:1.45; max-width:620px; }
+  .cap   { font:500 20px var(--mono); color:var(--mute); letter-spacing:.12em; text-transform:uppercase; }
+  pre.code { margin:0; font:26px/1.55 var(--mono); background:#14131A; border-radius:14px; padding:28px 34px; color:var(--ink); }
+  pre.code .hl { background:#1F1D29; display:block; margin:0 -34px; padding:0 34px; }
+  pre.code .dim { color:var(--mute); }
+  /* ---- editor UI (hidden when recording: ?export=1) ---- */
+  #ui { position:fixed; left:0; right:0; bottom:0; padding:10px 14px; background:#0d0c12ee; font:13px var(--mono);
+        display:flex; gap:12px; align-items:center; color:#bbb; }
+  #ui input[type=range] { flex:1; }
+  #ui button { background:#222; color:#eee; border:1px solid #333; padding:4px 10px; cursor:pointer; }
+  #scenes { display:flex; gap:4px; } #scenes button.on { border-color:var(--accent); }
+  .export #ui { display:none; }
+  @media (prefers-reduced-motion: reduce) { .el { transition:none; } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- ======================================================================
+       SCENES. One <section> per scene. data-dur = seconds.
+       Elements: class="el" + data-in / data-out (seconds inside the scene) + data-a (enter style: fade|rise|left|scale).
+       Footage: <div class="slot" data-src="footage/name.mp4" data-label="name"> . Missing file = labelled placeholder,
+       so the structure can be timed and approved before any footage exists. Drop the file in later, reload.
+       ====================================================================== -->
+  <section class="scene" data-dur="6">
+    <div class="slot el" data-src="footage/full.mp4" data-label="full black hole" data-a="fade"
+         style="left:0;top:0;width:1920px;height:1080px"></div>
+    <div class="el title" data-in="1.2" data-out="5.4" data-a="rise" style="left:160px;bottom:200px">Violet Black Hole</div>
+    <div class="el cap" data-in="1.5" data-out="5.4" data-a="rise" style="left:164px;bottom:160px">JumpRift.shader</div>
+  </section>
+
+  <section class="scene" data-dur="9">
+    <div class="slot el" data-src="footage/horizon.mp4" data-label="horizon" data-a="fade"
+         style="left:120px;top:140px;width:640px;height:640px"></div>
+    <pre class="code el" data-in="0.3" data-a="rise" style="left:860px;top:180px;width:900px"><span class="dim">for (int i = 0; i &lt; 112; i++)
+{
+    float r2 = dot(pos, pos);
+    float r = sqrt(r2);</span>
+<span class="hl">    if (r &lt; rs * 1.02)
+    {
+        hitHorizon = true;
+        break;
+    }</span></pre>
+    <div class="el note" data-in="1.2" data-out="8.6" data-a="rise" style="left:124px;top:830px">
+      Closer than rs, the ray falls into the event horizon.</div>
+  </section>
+</div>
+
+<div id="ui">
+  <button id="play">play</button>
+  <span id="time">0.00</span>
+  <input id="scrub" type="range" min="0" step="0.01" value="0">
+  <div id="scenes"></div>
+</div>
+
+<script>
+/* Deterministic timeline: everything on screen is a pure function of t (seconds), so the page can be
+   scrubbed, deep-linked (?t=12.5, ?scene=2) and recorded frame by frame (window.seek + tools/record.mjs). */
+const XF = 0.5;                                   // crossfade between scenes (s)
+const stage = document.getElementById('stage');
+const scenes = [...document.querySelectorAll('.scene')].map(el => ({ el, dur: +el.dataset.dur }));
+let acc = 0;
+scenes.forEach((s, i) => { s.start = acc; acc += s.dur - (i < scenes.length - 1 ? XF : 0); });
+const DURATION = window.DURATION = acc;
+const ease = x => x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3);
+
+// footage slots: real file if present, else a labelled placeholder
+document.querySelectorAll('.slot').forEach(slot => {
+  const src = slot.dataset.src, label = slot.dataset.label || src;
+  slot.textContent = `FOOTAGE: ${label}`;
+  if (!src) return;
+  const isImg = /\.(png|jpe?g|webp)$/i.test(src);
+  const m = document.createElement(isImg ? 'img' : 'video');
+  if (!isImg) { m.muted = true; m.loop = true; m.playsInline = true; m.preload = 'auto'; }
+  m.onerror = () => {};
+  (isImg ? m : m).addEventListener(isImg ? 'load' : 'loadeddata', () => { slot.textContent = ''; slot.appendChild(m); slot.classList.add('has'); });
+  m.src = src;
+  slot._media = m;
+});
+
+function elStyle(el, lt, dur) {
+  const tin = +(el.dataset.in || 0), tout = el.dataset.out ? +el.dataset.out : dur, a = el.dataset.a || 'fade';
+  const k = Math.min(ease((lt - tin) / 0.6), 1 - ease((lt - tout) / 0.4));
+  const d = 1 - k;
+  el.style.opacity = Math.max(0, k);
+  el.style.transform = a === 'rise' ? `translateY(${d * 24}px)` : a === 'left' ? `translateX(${d * -32}px)`
+                     : a === 'scale' ? `scale(${0.96 + 0.04 * k})` : 'none';
+}
+
+const pending = [];
+function seekNow(t) {
+  t = Math.max(0, Math.min(DURATION, t));
+  scenes.forEach((s, i) => {
+    const lt = t - s.start;
+    const on = lt >= 0 && lt <= s.dur;
+    const fin = i === 0 ? 1 : ease(lt / XF), fout = i === scenes.length - 1 ? 1 : 1 - ease((lt - (s.dur - XF)) / XF);
+    s.el.style.opacity = on ? Math.min(fin, fout) : 0;
+    if (!on) return;
+    s.el.querySelectorAll('.el').forEach(el => elStyle(el, lt, s.dur));
+    s.el.querySelectorAll('.slot').forEach(slot => {          // footage time follows the timeline (loops)
+      const v = slot._media;
+      if (v && v.tagName === 'VIDEO' && v.duration) {
+        const want = lt % v.duration;
+        if (Math.abs(v.currentTime - want) > 0.03) { v.currentTime = want; pending.push(new Promise(r => v.addEventListener('seeked', r, { once: true }))); }
+      }
+    });
+  });
+  document.getElementById('time').textContent = t.toFixed(2) + ' / ' + DURATION.toFixed(2);
+  scrub.value = t; cur = t;
+}
+window.seek = async t => { pending.length = 0; seekNow(t); await Promise.all(pending); };   // recorder waits for video frames
+
+// ---- editor UI ----
+const scrub = document.getElementById('scrub'); scrub.max = DURATION;
+let cur = 0, playing = false, last = 0;
+scrub.oninput = () => seekNow(+scrub.value);
+const playBtn = document.getElementById('play');
+playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? 'pause' : 'play'; last = performance.now(); if (playing) requestAnimationFrame(tick); };
+function tick(now) { if (!playing) return; seekNow(cur + (now - last) / 1000); last = now; if (cur >= DURATION) playBtn.onclick(); else requestAnimationFrame(tick); }
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space') { e.preventDefault(); playBtn.onclick(); }
+  if (e.code === 'ArrowRight') seekNow(cur + (e.shiftKey ? 1 : 1 / 30));
+  if (e.code === 'ArrowLeft') seekNow(cur - (e.shiftKey ? 1 : 1 / 30));
+});
+const list = document.getElementById('scenes');
+scenes.forEach((s, i) => { const b = document.createElement('button'); b.textContent = i; b.onclick = () => seekNow(s.start + 0.01); list.appendChild(b); });
+setInterval(() => [...list.children].forEach((b, i) => b.classList.toggle('on', cur >= scenes[i].start && cur < scenes[i].start + scenes[i].dur)), 200);
+
+function fitStage() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `scale(${s}) translate(-50%,-50%)`; }
+addEventListener('resize', fitStage); fitStage();
+const q = new URLSearchParams(location.search);
+if (q.has('export')) { document.body.classList.add('export'); stage.style.transform = 'none'; stage.style.left = stage.style.top = '0'; }
+seekNow(q.has('scene') ? scenes[+q.get('scene')].start + 0.01 : +(q.get('t') || 0));
+</script>
+</body>
+</html>

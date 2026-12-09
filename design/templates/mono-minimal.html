@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" data-preset="mono"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mono Minimal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css"><!-- inline this file when publishing as one document -->
+<style>
+.hook{display:grid;justify-items:center;text-align:center;gap:10px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--ink);animation:grow .8s var(--ease-out) both}
+@keyframes grow{from{transform:scale(0)}}
+.fig{position:relative;height:clamp(280px,40vw,440px)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.q{text-align:center;margin-top:24px}
+.big{grid-column:1/5}.side{grid-column:5/7;align-self:end}
+.cta{text-align:center}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+</style></head><body>
+<!-- Mono Minimal: dark→light flip, one dot becomes the chart. Edit DATA only. -->
+<section class="band hook"><div class="dot"></div><h1 class="title" id="t"></h1><p class="tracked" id="by"></p></section>
+<section class="band"><div class="fig"><svg id="s" role="img"></svg></div><p class="cap q" id="q"></p></section>
+<section class="band flip grid"><p class="hero big" id="big"></p><div class="side"><p class="cap" id="bigcap"></p><p id="body"></p></div></section>
+<section class="band cta"><h2 class="title" id="cta"></h2><p class="tracked" id="by2"></p></section>
+<script>{
+const DATA={
+  title:"“The Power of Compound Interest”", by:"Studio name",
+  question:"If you invest just <b>$100</b> per month for <b>30</b> years",
+  series:[[10,17],[20,52],[30,122],[40,262]],   // [label, value]
+  unit:v=>'$'+v+'k',
+  big:"$122k", bigcap:"After <b>30</b> years", body:"You put in $36,000. Interest paid the rest.",
+  cta:"Start today"
+};
+const $=id=>document.getElementById(id);
+$('t').textContent=DATA.title;$('by').textContent=$('by2').textContent=DATA.by;
+$('q').innerHTML=DATA.question;$('big').textContent=DATA.big;$('bigcap').innerHTML=DATA.bigcap;
+$('body').textContent=DATA.body;$('cta').textContent=DATA.cta;
+const s=$('s'),d=DATA.series,max=Math.max(...d.map(r=>r[1]));
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight,x=i=>W*(i+.5)/d.length,y=v=>H-24-(v/max)*(H-64);
+  s.innerHTML=d.map(([l,v],i)=>`<line x1="${x(i)}" x2="${x(i)}" y1="${H-24}" y2="${y(v)}" stroke="currentColor" stroke-width="1.5"/>
+  <circle cx="${x(i)}" cy="${y(v)}" r="5" fill="currentColor" class="in" style="animation-delay:${i*60}ms"/>
+  <text x="${x(i)}" y="${y(v)-14}" fill="currentColor" font-size="14" font-weight="800" text-anchor="middle">${DATA.unit(v)}</text>
+  <text x="${x(i)}" y="${H-4}" fill="#8a8a8a" font-size="12" text-anchor="middle">${l}</text>`).join('')};
+const ro=new ResizeObserver(draw);ro.observe(s);
+}</script></body></html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Power of Starting Early</title>
+<meta name="claude:search" content="A minimalist monochrome infographic about compound interest: investing $100 a month at 7% for 10, 20, 30 or 40 years. Dots grow into a lollipop chart, with one giant number and small tracked captions. Styled like a minimalist motion-graphics explainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact, one idea per screen
+   IDEA: a frame of a minimalist motion explainer, paused
+   PICTURE: one dot that multiplies into a lollipop chart of money over time
+   COLOUR and TYPE: Mono Minimal preset, ink #1A1A1A / paper #F7F7F7, Inter Tight 300/500/800
+   LAYOUT: dark band (hook + chart) flips to light band (proof), grid-snapped */
+:root{color-scheme:light dark;--d:#1A1A1A;--l:#F7F7F7;--mute:#8a8a8a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.55 "Inter Tight",Helvetica,sans-serif;overflow-x:clip;background:var(--d)}
+.band{padding:clamp(40px,6vw,96px) max(6vw,20px)}
+.dark{background:var(--d);color:var(--l)}
+.light{background:var(--l);color:var(--d)}
+.cap{font-size:13px;font-weight:300;text-transform:uppercase;letter-spacing:.08em;margin:0}
+.cap b{font-weight:800}
+.tr{font-size:12px;letter-spacing:.6em;text-transform:uppercase;color:var(--mute);margin:10px 0 0}
+.hook{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:6px;padding-bottom:0}
+.hook h1{font-weight:800;font-size:clamp(20px,2.4vw,28px);letter-spacing:.02em;text-transform:uppercase;margin:18px 0 0}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--l);animation:pulse .8s cubic-bezier(.16,1,.3,1) both}
+@keyframes pulse{from{transform:scale(0)}}
+.fig{position:relative;height:clamp(300px,42vw,460px);margin-top:clamp(24px,4vw,56px)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.q{text-align:center;margin-top:28px}
+.proof{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px;align-items:end}
+.big{grid-column:1/5;font-weight:800;font-size:clamp(72px,15vw,220px);line-height:.82;letter-spacing:-.05em;margin:0}
+.side{grid-column:5/7;padding-bottom:12px}
+.side p{margin:0 0 14px;font-weight:300;max-width:30ch}
+.side p b{font-weight:800}
+.split{grid-column:1/7;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:40px}
+.bar{height:10px;display:flex}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 28px}
+.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px;background:var(--c)}
+.cta{text-align:center}
+.cta h2{font-weight:800;font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-transform:uppercase}
+.note{font-size:13px;color:var(--mute);text-align:center;margin:28px 0 0}
+@media(max-width:700px){.big,.side,.split{grid-column:1/7}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<section class="band dark hook">
+  <div class="dot" aria-hidden="true"></div>
+  <h1>The Power of Starting Early</h1>
+  <p class="tr">Compound interest</p>
+</section>
+
+<section class="band dark">
+  <div class="fig"><svg id="s" role="img" aria-label="Value of $100 a month at 7% after 10, 20, 30 and 40 years"></svg></div>
+  <p class="cap q">If you invest just <b>$100</b> per month at <b>7%</b>, the curve doesn't grow. It bends.</p>
+</section>
+
+<section class="band light">
+  <div class="proof">
+    <p class="big" id="big">$122k</p>
+    <div class="side">
+      <p class="cap">After <b>30</b> years</p>
+      <p>You put in <b id="paid">$36,000</b>. Interest paid the other <b id="earn">$86,000</b>. More than twice what you saved.</p>
+    </div>
+    <div class="split">
+      <div class="bar" id="bar"></div>
+      <div class="legend cap"><span style="--c:#1A1A1A">Your deposits</span><span style="--c:#b5b5b5">Interest earned</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band dark cta">
+  <h2>Start today</h2>
+  <p class="cap">Ten extra years more than doubles the result.</p>
+  <p class="tr">Example by minimal-motion-infographic</p>
+  <p class="note">Illustration only: 7% average annual return, compounded monthly, no fees or taxes. Not financial advice.</p>
+</section>
+
+<script>{
+const fv=y=>{const r=.07/12,n=y*12;return 100*((1+r)**n-1)/r};
+const yrs=[];for(let y=1;y<=40;y++)yrs.push(y);
+const k=v=>'$'+Math.round(v/1000)+'k';
+const v30=fv(30),paid=36000;
+document.getElementById('big').textContent=k(v30);
+document.getElementById('earn').textContent='$'+(Math.round((v30-paid)/1000)*1000).toLocaleString('en-US');
+const p=paid/v30*100;
+document.getElementById('bar').innerHTML=`<i style="width:${p}%;background:#1A1A1A"></i><i style="width:${100-p}%;background:#b5b5b5"></i>`;
+const s=document.getElementById('s');
+const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight,pad=8,top=36,max=fv(40),narrow=W<520;
+  const x=i=>pad+i*(W-2*pad)/(yrs.length-1),y=v=>H-24-(v/max)*(H-24-top);
+  let g='';
+  yrs.forEach((yr,i)=>{
+    const v=fv(yr),key=yr%10===0,cx=x(i),cy=y(v);
+    g+=`<line x1="${cx}" x2="${cx}" y1="${H-24}" y2="${cy}" stroke="#F7F7F7" stroke-opacity="${key?1:.35}" stroke-width="${key?1.5:1}"/>`;
+    g+=`<circle cx="${cx}" cy="${cy}" r="${key?5:2.5}" fill="#F7F7F7" fill-opacity="${key?1:.6}" style="animation:pop .6s cubic-bezier(.16,1,.3,1) ${i*40}ms both;transform-origin:${cx}px ${cy}px"/>`;
+    if(key){
+      const anchor=i===yrs.length-1?'end':'middle';
+      g+=`<text x="${cx}" y="${cy-14}" fill="#F7F7F7" font-size="${narrow?12:14}" font-weight="800" text-anchor="${anchor}">${k(v)}</text>`;
+      g+=`<text x="${cx}" y="${H-4}" fill="#8a8a8a" font-size="12" text-anchor="${anchor}" letter-spacing="1">${yr}${narrow?'Y':' YRS'}</text>`;
+    }
+  });
+  s.innerHTML=`<style>@keyframes pop{from{transform:scale(0);opacity:0}}</style>`+g;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+}</script>
+</body></html>
