@@ -28,6 +28,8 @@ You make sources with tools/scripts; the user renders unless they ask you to.
 
 ## Code explainer videos
 
+Full real project as a use case: `examples/violet-blackhole/` (shader footage, Manim concepts, code walkthrough, HTML sequence, TH/EN).
+
 Concept scenes (Manim) first, then the method that does it. Show whole methods from the real file with real line
 numbers, highlight only the lines in use, one group at a time. Full rules and layout: `manim/GUIDE.md` section
 "Explaining code". Worked example: `manim/examples/code-explainer/` (`build_html.py`, `shell.html`, `explain_manim.py`).
